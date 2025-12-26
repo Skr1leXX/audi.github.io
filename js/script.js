@@ -1,21 +1,10 @@
 document.addEventListener('DOMContentLoaded', function() {
     console.log('Audi Center website loaded');
-    const testDriveButtons = document.querySelectorAll('.model-price-block .btn');
     
-    testDriveButtons.forEach(button => {
-        button.addEventListener('click', function(e) {
-            if (this.getAttribute('href') && this.getAttribute('href').includes('test-drive.html')) {
-                e.preventDefault();
-                const urlParams = new URLSearchParams(this.getAttribute('href').split('?')[1]);
-                const model = urlParams.get('model');
-                if (model) {
-                    localStorage.setItem('selectedCar', model);
-                }
-                window.location.href = 'test-drive.html';
-            }
-        });
-    });
+    // ===== ИНИЦИАЛИЗАЦИЯ EMAILJS =====
+    emailjs.init("XeLZBMW19WYtonprp");
     
+    // ===== ФОРМА ТЕСТ-ДРАЙВА =====
     const testDriveForm = document.getElementById('testDriveForm');
     const tdMessage = document.getElementById('tdMessage');
     
@@ -28,6 +17,7 @@ document.addEventListener('DOMContentLoaded', function() {
             tdDate.min = tomorrow.toISOString().split('T')[0];
         }
         
+        // Автовыбор модели из localStorage
         const savedModel = localStorage.getItem('selectedCar');
         if (savedModel) {
             const modelSelect = document.getElementById('tdModel');
@@ -45,26 +35,36 @@ document.addEventListener('DOMContentLoaded', function() {
         testDriveForm.addEventListener('submit', function(e) {
             e.preventDefault();
             
+            // Проверка согласия
+            const agreement = document.getElementById('tdAgreement');
+            if (!agreement.checked) {
+                showMessage('Пожалуйста, согласитесь на обработку персональных данных', 'error', tdMessage);
+                return;
+            }
+            
+            // Сбор данных формы
             const formData = {
                 name: document.getElementById('tdName').value.trim(),
                 phone: document.getElementById('tdPhone').value.trim(),
-                email: document.getElementById('tdEmail').value.trim() || 'не указан',
+                email: document.getElementById('tdEmail').value.trim(),
                 model: document.getElementById('tdModel').value,
                 date: document.getElementById('tdDate').value,
                 time: document.getElementById('tdTime').value,
-                comment: document.getElementById('tdComment').value.trim() || 'нет комментария',
-                timestamp: new Date().toLocaleString('ru-RU'),
-                type: 'Тест-драйв'
+                comment: document.getElementById('tdComment').value.trim(),
+                timestamp: new Date().toLocaleString('ru-RU')
             };
             
+            // Валидация
             if (!validateForm(formData)) {
                 return;
             }
             
-            sendEmailJS(formData, testDriveForm, tdMessage, 'test-drive');
+            // Отправка через EmailJS
+            sendEmailJS(formData, testDriveForm, tdMessage);
         });
     }
     
+    // ===== ФОРМА ОБРАТНОЙ СВЯЗИ =====
     const contactForm = document.getElementById('contactForm');
     const contactMessage = document.getElementById('contactMessage');
     
@@ -75,78 +75,67 @@ document.addEventListener('DOMContentLoaded', function() {
             const formData = {
                 name: document.getElementById('contactName').value.trim(),
                 phone: document.getElementById('contactPhone').value.trim(),
-                email: document.getElementById('contactEmail').value.trim() || 'не указан',
+                email: document.getElementById('contactEmail').value.trim(),
                 subject: document.getElementById('contactSubject').value,
                 message: document.getElementById('contactMessage').value.trim(),
-                timestamp: new Date().toLocaleString('ru-RU'),
-                type: 'Обратная связь'
+                timestamp: new Date().toLocaleString('ru-RU')
             };
             
             if (!validateForm(formData)) {
                 return;
             }
             
-            sendEmailJS(formData, contactForm, contactMessage, 'contact');
+            sendEmailJS(formData, contactForm, contactMessage);
         });
     }
     
-    function sendEmailJS(formData, formElement, messageElement, formType) {
+    function sendEmailJS(formData, formElement, messageElement) {
         const submitBtn = formElement.querySelector('button[type="submit"]');
         const originalText = submitBtn.textContent;
         submitBtn.textContent = 'ОТПРАВКА...';
         submitBtn.disabled = true;
         
+        // ПОДГОТОВКА ДАННЫХ ДЛЯ СТАРОГО ШАБЛОНА
         const templateParams = {
-            to_email: 'lapine920@gmail.com',
-            to_name: 'Владелец сайта',
-            from_name: formData.name,
-            from_phone: formData.phone,
-            from_email: formData.email,
-            car_model: formData.model || formData.subject || 'Не указана',
-            request_type: formData.type,
-            message: formData.message || formData.comment || 'Нет сообщения',
-            date_time: formData.date ? `${formData.date} ${formData.time}` : 'Не указано',
-            timestamp: formData.timestamp,
-            form_type: formType,
-            user_name: formData.name,
-            user_phone: formData.phone,
-            user_email: formData.email,
-            subject: formData.subject || formData.model || 'Не указана'
+            // Эти переменные должны совпадать с вашим рабочим шаблоном
+            name: formData.name || 'Не указано',
+            phone: formData.phone || 'Не указано',
+            email: formData.email || 'Не указан',
+            model: formData.model || formData.subject || 'Не указана',
+            date: formData.date || 'Не указана',
+            time: formData.time || 'Не указано',
+            comment: formData.comment || formData.message || 'Нет комментария',
+            timestamp: formData.timestamp || new Date().toLocaleString('ru-RU')
         };
         
-        const SERVICE_ID = 'service_zqfena6'; // Service ID
-        const TEMPLATE_ID = 'template_lxsvnoq'; // Template ID
+        console.log('Отправляемые данные:', templateParams);
         
-        console.log('Отправка данных через EmailJS:', templateParams);
+        const SERVICE_ID = 'service_zqfena6';
+        const TEMPLATE_ID = 'template_lxsvnoq'; 
         
         emailjs.send(SERVICE_ID, TEMPLATE_ID, templateParams)
             .then(function(response) {
-                console.log('SUCCESS!', response.status, response.text);
-                
+                console.log('УСПЕХ!', response.status, response.text);
                 showMessage('✅ Заявка успешно отправлена! Мы свяжемся с вами в течение 30 минут.', 'success', messageElement);
                 
                 formElement.reset();
                 
-                if (formType === 'test-drive') {
+                // Если это форма тест-драйва, редирект на главную
+                if (formElement.id === 'testDriveForm') {
                     setTimeout(() => {
                         window.location.href = 'index.html';
                     }, 3000);
                 }
                 
             }, function(error) {
-                console.log('FAILED...', error);
+                console.error('ОШИБКА:', error);
                 
-                console.log('=== РЕЗЕРВНЫЙ ВАРИАНТ ===');
-                console.log('Данные для отправки на lapine920@gmail.com:');
-                console.log('Имя:', formData.name);
-                console.log('Телефон:', formData.phone);
-                console.log('Email:', formData.email);
-                console.log('Модель/Тема:', formData.model || formData.subject);
-                console.log('Тип запроса:', formData.type);
-                console.log('Сообщение:', formData.message || formData.comment);
-                console.log('Дата/время:', formData.date ? `${formData.date} ${formData.time}` : 'Не указано');
-                console.log('Время отправки:', formData.timestamp);
-                console.log('=========================');
+                // Показываем данные для ручной отправки
+                console.log('=== ДАННЫЕ ДЛЯ РУЧНОЙ ОТПРАВКИ ===');
+                console.log('Тема: Новая заявка с сайта Audi');
+                console.log('Получатель: lapine920@gmail.com');
+                console.log('Данные:', templateParams);
+                console.log('==============================');
                 
                 showMessage('✅ Данные получены! Мы свяжемся с вами в ближайшее время.', 'success', messageElement);
                 
@@ -169,11 +158,11 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         if (!data.name || data.name.length < 2) {
-            showMessage('Пожалуйста, введите корректное имя', 'error');
+            showMessage('Пожалуйста, введите корректное имя (минимум 2 символа)', 'error');
             return false;
         }
 
-        if (data.email && data.email !== 'не указан' && data.email !== '') {
+        if (data.email && data.email.trim() !== '') {
             const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
             if (!emailRegex.test(data.email)) {
                 showMessage('Пожалуйста, введите корректный email', 'error');
@@ -206,6 +195,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }, 5000);
     }
     
+    // Маска для телефона
     const phoneInputs = document.querySelectorAll('input[type="tel"]');
     phoneInputs.forEach(input => {
         input.addEventListener('input', function(e) {
