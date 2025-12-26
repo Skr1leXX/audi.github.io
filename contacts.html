@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Контакты | Audi Центр</title>
+    <meta name="description" content="Контактная информация Audi Центр. Адрес, телефоны, время работы.">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <a href="index.html" class="logo">
+                    <img src="images/logo.png" alt="Логотип Audi Центр" width="140" height="40">
+                </a>
+                <ul class="nav-list">
+                    <li><a href="index.html">Главная</a></li>
+                    <li><a href="test-drive.html">Тест-драйв</a></li>
+                    <li><a href="contacts.html" class="active">Контакты</a></li>
+                </ul>
+                <div class="header-contacts">
+                    <a href="tel:+78001234567" class="phone">8 (800) 123-45-67</a>
+                    <p class="work-hours">Ежедневно 9:00-21:00</p>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="container">
+            <div class="page-header">
+                <h1 class="page-title">Контакты</h1>
+                <p class="page-subtitle">Свяжитесь с нами удобным для вас способом</p>
+            </div>
+
+            <div class="contact-form-section">
+                <h2>Обратная связь</h2>
+                <p>Оставьте заявку и наш менеджер свяжется с вами в течение 15 минут</p>
+                
+                <form id="contactForm" class="contact-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="contactName">ФИО *</label>
+                            <input type="text" id="contactName" name="name" required placeholder="Иванов Иван Иванович">
+                        </div>
+                        <div class="form-group">
+                            <label for="contactPhone">Телефон *</label>
+                            <input type="tel" id="contactPhone" name="phone" required placeholder="+7 (999) 123-45-67">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="contactEmail">Email</label>
+                        <input type="email" id="contactEmail" name="email" placeholder="example@mail.ru">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="contactSubject">Тема обращения *</label>
+                        <select id="contactSubject" name="subject" required>
+                            <option value="">Выберите тему</option>
+                            <option value="consultation">Консультация по автомобилю</option>
+                            <option value="service">Сервисное обслуживание</option>
+                            <option value="testdrive">Запись на тест-драйв</option>
+                            <option value="credit">Вопрос по кредитованию</option>
+                            <option value="other">Другое</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="contactMessage">Сообщение *</label>
+                        <textarea id="contactMessage" name="message" rows="4" required placeholder="Опишите ваш вопрос..."></textarea>
+                    </div>
+                    
+                    <div class="form-group checkbox">
+                        <input type="checkbox" id="contactAgreement" name="agreement" required>
+                        <label for="contactAgreement">Я согласен на обработку персональных данных</label>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-large">Отправить сообщение</button>
+                </form>
+                
+                <div id="contactMessage" class="form-message"></div>
+            </div>
+        </div>
+    </main>
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <a href="index.html" class="footer-logo">
+                        <img src="images/logo.svg" alt="Логотип Audi" width="120" height="35">
+                    </a>
+                    <p>Официальный дилер Audi в России</p>
+                </div>
+                <div class="footer-col">
+                    <h3>Контакты</h3>
+                    <address>
+                        <p>г. Минеральные Воды<br>ул. Автомобильная, 12</p>
+                        <p><a href="tel:+78001234567">8 (800) 123-45-67</a></p>
+                    </address>
+                </div>
+                <div class="footer-col">
+                    <h3>Время работы</h3>
+                    <p>Пн-Пт: 9:00-21:00</p>
+                    <p>Сб-Вс: 10:00-20:00</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2025 Audi Центр. Официальный дилер. Все права защищены.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/script.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+<script type="text/javascript">
+    (function() {
+        emailjs.init("XeLZBMW19WYtonprp");
+    })();
+</script>
+</body>
+</html>
